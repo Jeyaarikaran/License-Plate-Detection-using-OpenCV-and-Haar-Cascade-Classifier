@@ -167,11 +167,14 @@ jupyter notebook
 1. Copy the unmodified instructor files into the project:
    - `haarcascade_russian_plate_number.xml` -> project root (`./haarcascade_russian_plate_number.xml`)
    - `License plate Detection.ipynb` -> `./baseline/License plate Detection.ipynb`
-2. Add at least **20 genuine vehicle and negative-control images** split cleanly between:
-   - `input_images/validation/` (used for preprocessing & parameter selection)
-   - `input_images/test/` (held-out independent test evaluation)
-   - See [input_images/README.md](input_images/README.md) for the 20 required scenarios and privacy rules.
-3. Log image provenance in `input_images/dataset_sources.csv` and manually verified ground-truth boxes in `annotations/validation_annotations.csv` and `annotations/test_annotations.csv`. Ensure zero duplicate filenames across splits.
+2. Populate `input_images/validation/` and `input_images/test/` with at least **20 genuine vehicle and negative-control images** (zero overlap):
+   - **Automatic publicly licensed Indian vehicle photos (Wikimedia Commons CC0/CC-BY/CC-BY-SA):**
+     ```bash
+     python scripts/fetch_indian_sample_images.py
+     ```
+     This downloads openly licensed Indian cars, motorcycles, trucks, buses, license plates, and negative-control road scenes and logs every source URL and license in `input_images/dataset_sources.csv`.
+   - Or manually place your own authorized photos in `input_images/validation/` and `input_images/test/` (see [input_images/README.md](input_images/README.md) for the 20 required scenarios and privacy rules).
+3. Log manually verified ground-truth boxes in `annotations/validation_annotations.csv` and `annotations/test_annotations.csv`. Ensure zero duplicate filenames across splits.
 
 ---
 
@@ -181,7 +184,12 @@ jupyter notebook
    ```bash
    pytest -v
    ```
-2. **Execute the Full Notebook Pipeline:**
+2. **Run the Full Pipeline Script (Headless / CLI):**
+   ```bash
+   python scripts/run_full_pipeline.py --copy-opencv-cascade
+   ```
+   *(Remove `--copy-opencv-cascade` if you already placed the instructor's `haarcascade_russian_plate_number.xml` in the project root.)*
+3. **Execute the Full Interactive Notebook Pipeline:**
    - Launch `jupyter notebook`, open `License_Plate_Detection.ipynb`, and run **Kernel -> Restart & Run All**.
    - Outputs are automatically written to `outputs/`, `evaluation/`, and `reports/`.
 
@@ -610,9 +618,9 @@ if __name__ == "__main__":
 |---|---|
 | ![Preprocessing Technique Comparison Grid](outputs/visualizations/sample_preprocessing_grid.png) | ![Final Sample Results Gallery](reports/Sample_Results.png) |
 
-| Baseline vs. Improved Metrics | Processing Time Comparison |
+| Parameter Comparison | Processing Time Comparison |
 |---|---|
-| ![Baseline vs Improved Metrics](outputs/visualizations/baseline_vs_improved_metrics.png) | ![Processing Time Comparison](outputs/visualizations/processing_time_comparison.png) |
+| ![Haar Cascade Parameter Comparison](outputs/visualizations/parameter_comparison.png) | ![Processing Time Comparison](outputs/visualizations/processing_time_comparison.png) |
 
 ### 5. Generated Evaluation & Report Files
 
