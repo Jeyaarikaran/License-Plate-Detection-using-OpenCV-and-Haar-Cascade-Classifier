@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 
 from .acquisition import bgr_to_rgb
@@ -16,8 +17,8 @@ from .acquisition import bgr_to_rgb
 def _load_bgr_safe(path: Path) -> Optional[Any]:
     if not path.is_file():
         return None
-    img = cv2.imread(str(path))
-    return img
+    raw_bytes = np.fromfile(str(path), dtype=np.uint8)
+    return cv2.imdecode(raw_bytes, cv2.IMREAD_COLOR)
 
 
 def generate_one_page_report(
@@ -60,16 +61,23 @@ def generate_one_page_report(
     sample_orig = None
     sample_det = None
     sample_crop = None
+    fallback_pair = None
     for det_file in sorted(det_dir.glob("*.*")):
         stem = det_file.stem.replace("_improved", "")
         orig_matches = list(test_dir.glob(f"{stem}.*"))
         crop_matches = sorted(crop_dir.glob(f"{stem}_plate_*.*"))
         if orig_matches and det_file.is_file():
-            sample_orig = _load_bgr_safe(orig_matches[0])
-            sample_det = _load_bgr_safe(det_file)
+            if fallback_pair is None:
+                fallback_pair = (orig_matches[0], det_file)
             if crop_matches:
+                sample_orig = _load_bgr_safe(orig_matches[0])
+                sample_det = _load_bgr_safe(det_file)
                 sample_crop = _load_bgr_safe(crop_matches[0])
-            break
+                break
+
+    if sample_orig is None and fallback_pair is not None:
+        sample_orig = _load_bgr_safe(fallback_pair[0])
+        sample_det = _load_bgr_safe(fallback_pair[1])
 
     # Exact A4 portrait figure (8.27 x 11.69 inches)
     fig = plt.figure(figsize=(8.27, 11.69), dpi=300, facecolor="white")
