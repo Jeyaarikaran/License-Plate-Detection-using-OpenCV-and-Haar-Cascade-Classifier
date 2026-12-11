@@ -167,13 +167,10 @@ jupyter notebook
 1. Copy the unmodified instructor files into the project:
    - `haarcascade_russian_plate_number.xml` -> project root (`./haarcascade_russian_plate_number.xml`)
    - `License plate Detection.ipynb` -> `./baseline/License plate Detection.ipynb`
-2. Populate `input_images/validation/` and `input_images/test/` with at least **20 genuine vehicle and negative-control images** (zero overlap):
-   - **Automatic publicly licensed Indian vehicle photos (Wikimedia Commons CC0/CC-BY/CC-BY-SA):**
-     ```bash
-     python scripts/fetch_indian_sample_images.py
-     ```
-     This downloads openly licensed Indian cars, motorcycles, trucks, buses, license plates, and negative-control road scenes and logs every source URL and license in `input_images/dataset_sources.csv`.
-   - Or manually place your own authorized photos in `input_images/validation/` and `input_images/test/` (see [input_images/README.md](input_images/README.md) for the 20 required scenarios and privacy rules).
+2. Input dataset (`input_images/test/`): uses strictly the **3 user-provided Indian vehicle photos** (logged in `input_images/dataset_sources.csv`):
+   - `india_01_ciaz_bh_plate_night.jpg` — Rear-view Indian BH-series plate in night lighting
+   - `india_02_creta_ev_green_plate_daylight.jpg` — Rear-angle Indian green EV plate in daylight
+   - `india_03_multi_vehicle_traffic_daylight.jpg` — Multi-vehicle Indian road traffic front view in daylight
 3. Log manually verified ground-truth boxes in `annotations/validation_annotations.csv` and `annotations/test_annotations.csv`. Ensure zero duplicate filenames across splits.
 
 ---
@@ -594,25 +591,33 @@ if __name__ == "__main__":
 
 > **Note:** The embedded images below use portable relative paths and are automatically generated into `outputs/visualizations/` and `reports/` when you run `License_Plate_Detection.ipynb` (**Kernel -> Restart & Run All**) on your vehicle images. Because test images and `haarcascade_russian_plate_number.xml` are not yet present in this repository, the image files will render as soon as the notebook is executed locally.
 
-### 1. Pipeline Stage Comparison: Input -> Preprocessed -> Detected
+### 1. All 3 Indian Vehicle Test Images (Before vs. After — Red Box Matplotlib Output)
+
+| Test Image | Before (Original Input) | After (Clean Red Bounding Box Detection) |
+|---|---|---|
+| **1. Night Rear BH-Series Plate (`india_01_ciaz_bh_plate_night`)** | ![Before: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_before.png) | ![After: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_after.png) |
+| **2. Daylight Green EV Plate (`india_02_creta_ev_green_plate_daylight`)** | ![Before: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_before.png) | ![After: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_after.png) |
+| **3. Multi-Vehicle Indian Traffic (`india_03_multi_vehicle_traffic_daylight`)** | ![Before: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_before.png) | ![After: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_after.png) |
+
+### 2. Pipeline Stage Comparison: Input -> Preprocessed -> Detected
 
 | Before (Original Vehicle Input) | Intermediate (Selected Preprocessing) | After (Improved Detection + Filtering + NMS) |
 |---|---|---|
 | ![Before: Original Vehicle Input](outputs/visualizations/sample_before_original.png) | ![Intermediate: Preprocessed Image](outputs/visualizations/sample_after_preprocessed.png) | ![After: Improved Haar Detection](outputs/visualizations/sample_after_improved.png) |
 
-### 2. Baseline vs. Improved Detection Comparison
+### 3. Baseline vs. Improved Detection Comparison
 
 | Before (Baseline Haar Cascade) | After (Improved Pipeline: Preprocessing + Tuned Params + NMS) |
 |---|---|
 | ![Before: Baseline Detection](outputs/visualizations/sample_before_baseline.png) | ![After: Improved Detection](outputs/visualizations/sample_after_improved.png) |
 
-### 3. License Plate Extraction & Enhancement (Before vs. After)
+### 4. License Plate Extraction & Enhancement (Before vs. After)
 
 | Before Enhancement (Raw Cropped Plate) | After Enhancement (CLAHE / Contrast Normalized Plate) |
 |---|---|
 | ![Before: Raw Cropped License Plate](outputs/visualizations/sample_after_cropped.png) | ![After: Enhanced License Plate](outputs/visualizations/sample_after_enhanced.png) |
 
-### 4. Preprocessing Grid, Sample Gallery & Analytics Charts
+### 5. Preprocessing Grid, Sample Gallery & Analytics Charts
 
 | 9-Panel Preprocessing Comparison | Final Multi-Image Sample Results Gallery |
 |---|---|
@@ -622,7 +627,7 @@ if __name__ == "__main__":
 |---|---|
 | ![Haar Cascade Parameter Comparison](outputs/visualizations/parameter_comparison.png) | ![Processing Time Comparison](outputs/visualizations/processing_time_comparison.png) |
 
-### 5. Generated Evaluation & Report Files
+### 6. Generated Evaluation & Report Files
 
 - `reports/Sample_Results.png`
 - `reports/Project_Report.pdf`

@@ -65,9 +65,11 @@ from .visualization import (
     plot_plate_enhancement_variants,
     plot_preprocessing_grid,
     plot_sample_results_gallery,
+    render_clean_red_box_image,
     render_detections_image,
     run_static_dashboard_fallback,
     save_figure_safe,
+    save_matplotlib_axes_figure,
 )
 
 __all__ = [
@@ -117,6 +119,7 @@ __all__ = [
     "plot_preprocessing_grid",
     "plot_sample_results_gallery",
     "propose_adaptive_preprocessing",
+    "render_clean_red_box_image",
     "render_detections_image",
     "resolve_project_paths",
     "resolve_project_root",
@@ -126,6 +129,7 @@ __all__ = [
     "run_static_dashboard_fallback",
     "save_figure_safe",
     "save_image_safe",
+    "save_matplotlib_axes_figure",
     "validate_and_clamp_bbox",
     "validate_detection_params",
 ]

@@ -35,13 +35,14 @@ from src import (  # noqa: E402
     plot_analytics_suite,
     plot_preprocessing_grid,
     plot_sample_results_gallery,
-    render_detections_image,
+    render_clean_red_box_image,
     resolve_project_paths,
     run_detection_pipeline,
     run_parameter_optimization,
     run_preprocessing_comparison,
     save_figure_safe,
     save_image_safe,
+    save_matplotlib_axes_figure,
 )
 
 
@@ -130,17 +131,14 @@ def main() -> None:
             use_multiscale_resize=False,
         )
         baseline_results.append(b_res)
-        b_vis = render_detections_image(
+        b_clean = render_clean_red_box_image(
             rec.image_bgr,
             b_res.final_detections,
-            filename=rec.filename,
-            processing_time_ms=b_res.total_time_ms,
-            config_name="Baseline",
-            thickness=config["visualization"]["bbox_thickness"],
+            thickness=max(4, int(config["visualization"]["bbox_thickness"])),
             anonymize_plates=config["visualization"]["anonymize_plates_for_public_report"],
         )
         save_image_safe(b_gray, paths["outputs_dir"] / "grayscale" / f"{rec.stem}_gray.png")
-        save_image_safe(b_vis, paths["outputs_dir"] / "baseline_detected" / f"{rec.stem}_baseline.png")
+        save_image_safe(b_clean, paths["outputs_dir"] / "baseline_detected" / f"{rec.stem}_baseline.png")
 
         i_res, _g, i_prep = run_detection_pipeline(
             rec.image_bgr,
@@ -155,17 +153,18 @@ def main() -> None:
             quality_metrics=rec.quality,
         )
         improved_results.append(i_res)
-        i_vis = render_detections_image(
+        i_clean = render_clean_red_box_image(
             rec.image_bgr,
             i_res.final_detections,
-            filename=rec.filename,
-            processing_time_ms=i_res.total_time_ms,
-            config_name=f"{best_param}/{i_res.resolved_preprocessing}",
-            thickness=config["visualization"]["bbox_thickness"],
+            thickness=max(4, int(config["visualization"]["bbox_thickness"])),
             anonymize_plates=config["visualization"]["anonymize_plates_for_public_report"],
         )
         save_image_safe(i_prep, paths["outputs_dir"] / "preprocessed" / f"{rec.stem}_{best_preproc}.png")
-        save_image_safe(i_vis, paths["outputs_dir"] / "improved_detected" / f"{rec.stem}_improved.png")
+        save_image_safe(i_clean, paths["outputs_dir"] / "improved_detected" / f"{rec.stem}_improved.png")
+
+        # Save per-image Before/After Matplotlib pixel-axes figures
+        save_matplotlib_axes_figure(rec.image_bgr, vis_dir / f"{rec.stem}_before.png", dpi=dpi)
+        save_matplotlib_axes_figure(i_clean, vis_dir / f"{rec.stem}_after.png", dpi=dpi)
 
         crops = crop_license_plates(
             rec.image_bgr,
@@ -189,12 +188,12 @@ def main() -> None:
                 first_enh = enh
 
         if fallback_showcase is None:
-            fallback_showcase = (rec, b_vis, i_prep, i_vis, crops, first_enh)
+            fallback_showcase = (rec, b_clean, i_prep, i_clean, crops, first_enh)
         if not showcase_saved and crops:
-            save_image_safe(rec.image_bgr, vis_dir / "sample_before_original.png")
-            save_image_safe(b_vis, vis_dir / "sample_before_baseline.png")
-            save_image_safe(i_prep, vis_dir / "sample_after_preprocessed.png")
-            save_image_safe(i_vis, vis_dir / "sample_after_improved.png")
+            save_matplotlib_axes_figure(rec.image_bgr, vis_dir / "sample_before_original.png", dpi=dpi)
+            save_matplotlib_axes_figure(b_clean, vis_dir / "sample_before_baseline.png", dpi=dpi)
+            save_matplotlib_axes_figure(i_prep, vis_dir / "sample_after_preprocessed.png", cmap="gray", dpi=dpi)
+            save_matplotlib_axes_figure(i_clean, vis_dir / "sample_after_improved.png", dpi=dpi)
             save_image_safe(crops[0]["crop_bgr"], vis_dir / "sample_after_cropped.png")
             if first_enh is not None:
                 save_image_safe(first_enh["clahe"], vis_dir / "sample_after_enhanced.png")
@@ -204,14 +203,14 @@ def main() -> None:
             plt.close(fig)
             showcase_saved = True
 
-        gallery_items.append((f"{rec.filename} ({len(i_res.final_detections)} plates)", i_vis))
+        gallery_items.append((f"{rec.filename} ({len(i_res.final_detections)} plates)", i_clean))
 
     if not showcase_saved and fallback_showcase is not None:
-        rec, b_vis, i_prep, i_vis, _, _ = fallback_showcase
-        save_image_safe(rec.image_bgr, vis_dir / "sample_before_original.png")
-        save_image_safe(b_vis, vis_dir / "sample_before_baseline.png")
-        save_image_safe(i_prep, vis_dir / "sample_after_preprocessed.png")
-        save_image_safe(i_vis, vis_dir / "sample_after_improved.png")
+        rec, b_clean, i_prep, i_clean, _, _ = fallback_showcase
+        save_matplotlib_axes_figure(rec.image_bgr, vis_dir / "sample_before_original.png", dpi=dpi)
+        save_matplotlib_axes_figure(b_clean, vis_dir / "sample_before_baseline.png", dpi=dpi)
+        save_matplotlib_axes_figure(i_prep, vis_dir / "sample_after_preprocessed.png", cmap="gray", dpi=dpi)
+        save_matplotlib_axes_figure(i_clean, vis_dir / "sample_after_improved.png", dpi=dpi)
         variants = generate_all_preprocessing_variants(convert_to_grayscale(rec.image_bgr), config, rec.quality)
         fig = plot_preprocessing_grid(rec, variants, output_path=vis_dir / "sample_preprocessing_grid.png", dpi=dpi)
         plt.close(fig)

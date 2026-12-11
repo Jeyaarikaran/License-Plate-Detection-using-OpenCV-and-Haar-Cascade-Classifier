@@ -108,6 +108,55 @@ def render_detections_image(
     return annotated
 
 
+def render_clean_red_box_image(
+    bgr_image: np.ndarray,
+    detections: Sequence[BoundingBox],
+    thickness: int = 5,
+    anonymize_plates: bool = False,
+) -> np.ndarray:
+    """Draw clean, bold red bounding boxes on a copy of the original image without text clutter."""
+    canvas = bgr_image.copy()
+    img_h, img_w = canvas.shape[:2]
+    red_bgr = (0, 0, 255)
+
+    for box in detections:
+        x1 = max(0, box.x)
+        y1 = max(0, box.y)
+        x2 = min(img_w - 1, box.x2)
+        y2 = min(img_h - 1, box.y2)
+
+        if anonymize_plates and x2 > x1 and y2 > y1:
+            roi = canvas[y1:y2, x1:x2]
+            k_w = max(15, (roi.shape[1] // 4) | 1)
+            k_h = max(15, (roi.shape[0] // 4) | 1)
+            canvas[y1:y2, x1:x2] = cv2.GaussianBlur(roi, (k_w, k_h), 0)
+
+        cv2.rectangle(canvas, (x1, y1), (x2, y2), red_bgr, max(2, int(thickness)))
+
+    return canvas
+
+
+def save_matplotlib_axes_figure(
+    image: np.ndarray,
+    output_path: Path | str,
+    title: Optional[str] = None,
+    cmap: Optional[str] = None,
+    dpi: int = 200,
+) -> Path:
+    """Render an image on crisp Matplotlib pixel coordinate axes (0, 100, 200, ...) and save."""
+    fig, ax = plt.subplots(figsize=(8.5, 5.2))
+    if image.ndim == 2:
+        ax.imshow(image, cmap=cmap or "gray")
+    else:
+        ax.imshow(bgr_to_rgb(image))
+    if title:
+        ax.set_title(title, fontsize=11, fontweight="bold")
+    fig.tight_layout()
+    saved = save_figure_safe(fig, output_path, dpi=dpi)
+    plt.close(fig)
+    return saved
+
+
 def plot_original_and_grayscale(
     record: ImageRecord,
     gray: np.ndarray,
