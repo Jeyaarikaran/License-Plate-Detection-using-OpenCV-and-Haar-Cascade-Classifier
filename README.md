@@ -591,13 +591,13 @@ if __name__ == "__main__":
 
 > **Note:** The embedded images below use portable relative paths and are automatically generated into `outputs/visualizations/` and `reports/` when you run `License_Plate_Detection.ipynb` (**Kernel -> Restart & Run All**) on your vehicle images. Because test images and `haarcascade_russian_plate_number.xml` are not yet present in this repository, the image files will render as soon as the notebook is executed locally.
 
-### 1. All 3 Indian Vehicle Test Images (Before vs. After — Red Box Matplotlib Output)
+### 1. All 3 Indian Vehicle Test Images (Original -> Green Box Detection -> Blurred Plate)
 
-| Test Image | Before (Original Input) | After (Clean Red Bounding Box Detection) |
-|---|---|---|
-| **1. Night Rear BH-Series Plate (`india_01_ciaz_bh_plate_night`)** | ![Before: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_before.png) | ![After: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_after.png) |
-| **2. Daylight Green EV Plate (`india_02_creta_ev_green_plate_daylight`)** | ![Before: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_before.png) | ![After: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_after.png) |
-| **3. Multi-Vehicle Indian Traffic (`india_03_multi_vehicle_traffic_daylight`)** | ![Before: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_before.png) | ![After: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_after.png) |
+| Test Image | Original (Before) | Detected (Green Box) | Blurred Plate (Privacy) | Combined 3-Stage Stack |
+|---|---|---|---|---|
+| **1. Night Rear BH-Series Plate (`india_01_ciaz_bh_plate_night`)** | ![Before: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_before.png) | ![Detected: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_after.png) | ![Blurred: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_blurred.png) | ![3-Stage: Ciaz Night](outputs/visualizations/india_01_ciaz_bh_plate_night_3stage.png) |
+| **2. Daylight Green EV Plate (`india_02_creta_ev_green_plate_daylight`)** | ![Before: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_before.png) | ![Detected: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_after.png) | ![Blurred: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_blurred.png) | ![3-Stage: Creta EV](outputs/visualizations/india_02_creta_ev_green_plate_daylight_3stage.png) |
+| **3. Multi-Vehicle Indian Traffic (`india_03_multi_vehicle_traffic_daylight`)** | ![Before: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_before.png) | ![Detected: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_after.png) | ![Blurred: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_blurred.png) | ![3-Stage: Multi-Vehicle](outputs/visualizations/india_03_multi_vehicle_traffic_daylight_3stage.png) |
 
 ### 2. Pipeline Stage Comparison: Input -> Preprocessed -> Detected
 

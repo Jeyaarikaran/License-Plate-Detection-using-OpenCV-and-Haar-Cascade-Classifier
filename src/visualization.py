@@ -157,6 +157,85 @@ def save_matplotlib_axes_figure(
     return saved
 
 
+def render_green_box_image(
+    bgr_image: np.ndarray,
+    detections: Sequence[BoundingBox],
+    thickness: int = 5,
+) -> np.ndarray:
+    """Draw clean, bold green (0, 255, 0) bounding boxes on a copy of the original image."""
+    canvas = bgr_image.copy()
+    img_h, img_w = canvas.shape[:2]
+    green_bgr = (0, 255, 0)
+
+    for box in detections:
+        x1 = max(0, box.x)
+        y1 = max(0, box.y)
+        x2 = min(img_w - 1, box.x2)
+        y2 = min(img_h - 1, box.y2)
+        if x2 > x1 and y2 > y1:
+            cv2.rectangle(canvas, (x1, y1), (x2, y2), green_bgr, max(2, int(thickness)))
+
+    return canvas
+
+
+def render_blurred_plate_image(
+    bgr_image: np.ndarray,
+    detections: Sequence[BoundingBox],
+) -> np.ndarray:
+    """Apply smooth Gaussian blur strictly inside detected plate regions for privacy."""
+    canvas = bgr_image.copy()
+    img_h, img_w = canvas.shape[:2]
+
+    for box in detections:
+        x1 = max(0, box.x)
+        y1 = max(0, box.y)
+        x2 = min(img_w, box.x2)
+        y2 = min(img_h, box.y2)
+        if x2 > x1 and y2 > y1:
+            roi = canvas[y1:y2, x1:x2]
+            k_w = max(25, (roi.shape[1] // 2) | 1)
+            k_h = max(25, (roi.shape[0] // 2) | 1)
+            canvas[y1:y2, x1:x2] = cv2.GaussianBlur(roi, (k_w, k_h), 15)
+
+    return canvas
+
+
+def save_three_stage_comparison(
+    bgr_image: np.ndarray,
+    detections: Sequence[BoundingBox],
+    output_path: Path | str,
+    thickness: int = 5,
+    dpi: int = 200,
+) -> Path:
+    """Save vertical 3-panel stack: Original -> Green-Box Detection -> Blurred Plate."""
+    green_img = render_green_box_image(bgr_image, detections, thickness=thickness)
+    blurred_img = render_blurred_plate_image(bgr_image, detections)
+
+    img_h, img_w = bgr_image.shape[:2]
+    aspect = float(img_h) / float(img_w) if img_w > 0 else 0.75
+    fig_w = 6.2
+    fig_h = max(6.0, min(14.0, fig_w * aspect * 3.05))
+
+    fig, axes = plt.subplots(3, 1, figsize=(fig_w, fig_h), facecolor="white")
+    panels = [
+        (bgr_image, "Original"),
+        (green_img, "Detected (Green Box)"),
+        (blurred_img, "Blurred Plate"),
+    ]
+    for ax, (img, _label) in zip(axes, panels):
+        ax.imshow(bgr_to_rgb(img))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for spine in ax.spines.values():
+            spine.set_edgecolor("#111111")
+            spine.set_linewidth(1.2)
+
+    fig.subplots_adjust(hspace=0.04, left=0.02, right=0.98, top=0.99, bottom=0.01)
+    saved = save_figure_safe(fig, output_path, dpi=dpi)
+    plt.close(fig)
+    return saved
+
+
 def plot_original_and_grayscale(
     record: ImageRecord,
     gray: np.ndarray,
