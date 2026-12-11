@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 import cv2
@@ -67,6 +68,19 @@ def main() -> None:
         if bundled.is_file():
             shutil.copy2(bundled, cascade_path)
             print(f"[INFO] Copied OpenCV bundled cascade to {cascade_path}")
+        else:
+            official_url = (
+                "https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascades/"
+                + cascade_path.name
+            )
+            print(f"[INFO] Downloading official OpenCV cascade from {official_url} ...")
+            req = urllib.request.Request(official_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                xml_bytes = resp.read()
+            if not xml_bytes or b"<opencv_storage" not in xml_bytes:
+                raise RuntimeError(f"Downloaded XML from {official_url} appears invalid or empty.")
+            cascade_path.write_bytes(xml_bytes)
+            print(f"[INFO] Saved {cascade_path.name} ({len(xml_bytes)} bytes) to {cascade_path}")
 
     cascade = load_haar_cascade(
         cascade_path,
