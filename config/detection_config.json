@@ -1,0 +1,139 @@
+{
+  "project": {
+    "title": "Advanced Vehicle License Plate Detection Using OpenCV and Haar Cascade",
+    "student_name": "JEYAARIKARAN P",
+    "department": "Artificial Intelligence and Machine Learning",
+    "institution": "Saveetha Engineering College",
+    "subject": "Digital Image Processing"
+  },
+  "paths": {
+    "cascade_xml": "haarcascade_russian_plate_number.xml",
+    "baseline_notebook": "baseline/License plate Detection.ipynb",
+    "validation_images_dir": "input_images/validation",
+    "test_images_dir": "input_images/test",
+    "validation_annotations": "annotations/validation_annotations.csv",
+    "test_annotations": "annotations/test_annotations.csv",
+    "dataset_sources_csv": "input_images/dataset_sources.csv",
+    "outputs_dir": "outputs",
+    "evaluation_dir": "evaluation",
+    "reports_dir": "reports"
+  },
+  "cascade": {
+    "allow_opencv_cascade_fallback": false
+  },
+  "input": {
+    "supported_extensions": [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
+  },
+  "preprocessing": {
+    "gaussian_kernel": [5, 5],
+    "gaussian_sigma": 0.0,
+    "median_kernel": 5,
+    "bilateral_d": 9,
+    "bilateral_sigma_color": 75.0,
+    "bilateral_sigma_space": 75.0,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_grid_size": [8, 8],
+    "sharpening": {
+      "method": "unsharp_mask",
+      "alpha": 1.5,
+      "beta": -0.5,
+      "gaussian_kernel": [5, 5]
+    },
+    "gamma_dark": 0.6,
+    "gamma_bright": 1.6,
+    "quality_thresholds": {
+      "low_brightness_mean": 75.0,
+      "high_brightness_mean": 185.0,
+      "low_contrast_std": 35.0,
+      "low_sharpness_laplacian_var": 120.0,
+      "high_noise_mad": 8.0
+    }
+  },
+  "parameter_configurations": {
+    "Baseline": {
+      "scale_factor": 1.10,
+      "min_neighbors": 3,
+      "min_size": [30, 10],
+      "max_size": null
+    },
+    "A": {
+      "scale_factor": 1.03,
+      "min_neighbors": 3,
+      "min_size": [30, 10],
+      "max_size": null
+    },
+    "B": {
+      "scale_factor": 1.05,
+      "min_neighbors": 4,
+      "min_size": [30, 10],
+      "max_size": null
+    },
+    "C": {
+      "scale_factor": 1.05,
+      "min_neighbors": 5,
+      "min_size": [40, 15],
+      "max_size": null
+    },
+    "D": {
+      "scale_factor": 1.10,
+      "min_neighbors": 5,
+      "min_size": [40, 15],
+      "max_size": null
+    },
+    "E": {
+      "scale_factor": 1.15,
+      "min_neighbors": 6,
+      "min_size": [50, 20],
+      "max_size": null
+    },
+    "F": {
+      "scale_factor": 1.20,
+      "min_neighbors": 7,
+      "min_size": [50, 20],
+      "max_size": null
+    },
+    "instructor_baseline": null
+  },
+  "multiscale": {
+    "enable_resize": true,
+    "max_detection_width": 1280,
+    "min_detection_width": 480
+  },
+  "geometric_filter": {
+    "enabled": true,
+    "min_width": 25,
+    "max_width": null,
+    "min_height": 10,
+    "max_height": null,
+    "min_aspect_ratio": 1.5,
+    "max_aspect_ratio": 6.5,
+    "min_area_ratio": 0.0004,
+    "max_area_ratio": 0.25,
+    "border_margin_px": 0
+  },
+  "nms": {
+    "enabled": true,
+    "iou_threshold": 0.35
+  },
+  "cropping": {
+    "padding_px": 4,
+    "save_format": "png"
+  },
+  "plate_enhancement": {
+    "clahe_clip_limit": 2.5,
+    "clahe_tile_grid_size": [4, 4],
+    "denoise_kernel": 3,
+    "adaptive_block_size": 15,
+    "adaptive_c": 5,
+    "morph_open_kernel": [2, 2],
+    "morph_close_kernel": [3, 3]
+  },
+  "evaluation": {
+    "iou_threshold": 0.50
+  },
+  "visualization": {
+    "dpi": 300,
+    "bbox_thickness": 3,
+    "anonymize_plates_for_public_report": false
+  }
+}
